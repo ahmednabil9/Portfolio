@@ -217,6 +217,25 @@ var svcC=carousel({
 });
 
 /* =========================================================
+   DRAG BUBBLE — follows the mouse over both carousels
+   ========================================================= */
+if(fine&&!flat){
+  root.classList.add('fine');
+  var dc=$('#dragcur'),dx=-200,dy=-200,tx=-200,ty=-200,dcOn=false,dcRaf=null;
+  var dcLoop=function(){dx+=(tx-dx)*.22;dy+=(ty-dy)*.22;dc.style.transform='translate3d('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px,0)';
+    if(Math.abs(tx-dx)>.3||Math.abs(ty-dy)>.3)dcRaf=requestAnimationFrame(dcLoop);else dcRaf=null};
+  $$('.stage3d,.svcstage').forEach(function(st){
+    st.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;dcOn=true;tx=dx=e.clientX;ty=dy=e.clientY;dc.classList.add('on');if(!dcRaf)dcRaf=requestAnimationFrame(dcLoop)});
+    st.addEventListener('pointermove',function(e){if(!dcOn)return;tx=e.clientX;ty=e.clientY;
+      var overLink=e.target.closest&&e.target.closest('a,button');dc.classList.toggle('on',!overLink);st.style.cursor=overLink?'pointer':'';
+      if(!dcRaf)dcRaf=requestAnimationFrame(dcLoop)});
+    st.addEventListener('pointerleave',function(){dcOn=false;dc.classList.remove('on','down')});
+    st.addEventListener('pointerdown',function(){dc.classList.add('down')});
+    addEventListener('pointerup',function(){dc.classList.remove('down')});
+  });
+}
+
+/* =========================================================
    HERO
    ========================================================= */
 var hero=$('.hero'),panel=$('#panel'),fig=$('#fig'),glow=$('#glow');
@@ -284,8 +303,23 @@ if(fine)$$('.spot').forEach(function(c){
    PROCESS: sticky panel follows the active step
    ========================================================= */
 var steps=$$('.pstep'),frames=$$('.pframe'),cur=0;
+steps.forEach(function(s,i){s.style.setProperty('--i',i)});
+var PEEK=56;
 function procFx(){
-  if(flat||innerWidth<821||!steps.length)return;
+  if(flat||!steps.length)return;
+  if(innerWidth<821){
+    /* phones: how much of each card is covered by the next one = how far it has folded */
+    var H=innerHeight,open=-1;
+    for(var i=0;i<steps.length;i++){
+      var s=steps[i],r=s.getBoundingClientRect(),c=0,nx=steps[i+1];
+      if(nx){var nr=nx.getBoundingClientRect();c=clamp((r.bottom-nr.top)/Math.max(1,r.height-PEEK),0,1)}
+      s.style.setProperty('--c',c.toFixed(3));
+      if(r.top<H*.62&&c<.55)open=i;
+    }
+    if(open!==cur){cur=open;steps.forEach(function(s,k){s.classList.toggle('on',k===open)});if(open>=0)buzz(4)}
+    return;
+  }
+  steps.forEach(function(s){s.style.removeProperty('--c')});
   var mid=innerHeight*.5,best=0,bd=1e9;
   for(var i=0;i<steps.length;i++){var r=steps[i].getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=i}}
   if(best===cur)return;cur=best;
@@ -294,27 +328,59 @@ function procFx(){
 }
 
 /* =========================================================
-   NAV: top links + mobile bottom tab bar + progress
+   NAV: top links (desktop) + ISLAND DOCK (phones) + progress
    ========================================================= */
-var bar=$('#bar'),tb=$('#tabbar'),tLinks=$$('a',tb),ind=$('.tb-ind',tb),tProg=$('.tb-prog',tb),topLinks=$$('nav.top ul a');
-var secs=tLinks.map(function(a){return D.getElementById(a.getAttribute('href').slice(1))});
-var act=-2;
+var bar=$('#bar'),topLinks=$$('nav.top ul a');
+var secs=topLinks.map(function(a){return D.getElementById(a.getAttribute('href').slice(1))});
+var island=$('#island'),islBtn=$('#islBtn'),panel=$('#islPanel'),scrim=$('#scrim'),tiles=$$('.isl-grid a');
+var ringV=island?$('.val',island):null,islNum=$('#islNum'),islLabel=$('#islLabel'),islPct=$('#islPct');
+var homeLabel=islLabel?islLabel.textContent.trim():'',labels=tiles.map(function(a){return $('.l',a).textContent.trim()});
+var act=-2,isOpen=false,lastNY=scrollY,CIRC=106.8;
+function buzz(n){if(navigator.vibrate)try{navigator.vibrate(n)}catch(_){}}
+function swapLabel(txt){
+  var old=islLabel.lastElementChild;if(old&&old.textContent===txt)return;
+  var n=D.createElement('span');n.textContent=txt;n.className='in0';islLabel.appendChild(n);void n.offsetWidth;n.className='';
+  if(old){old.className='out';setTimeout(function(){if(old.parentNode)old.remove()},520)}
+}
 function setActive(i){
-  if(i===act)return;act=i;
-  tLinks.forEach(function(a,k){a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  if(i===act)return;var first=act===-2;act=i;
   topLinks.forEach(function(a,k){a.classList.toggle('on',k===i)});
-  if(i<0){ind.style.opacity='0';return}
-  var a=tLinks[i];ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)';ind.style.opacity='1';
+  if(!island)return;
+  tiles.forEach(function(a,k){a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  islNum.textContent=pad(i>=0?i+1:0);
+  swapLabel(i<0?homeLabel:labels[i]);
+  if(!first){island.classList.remove('pulse');void island.offsetWidth;island.classList.add('pulse')}
+}
+function islOpen(o){
+  if(!island||o===isOpen)return;isOpen=o;
+  if(o){island.style.setProperty('--ph',panel.offsetHeight+'px');island.classList.remove('mini')}
+  island.classList.toggle('open',o);scrim.classList.toggle('on',o);
+  islBtn.setAttribute('aria-expanded',String(o));panel.inert=!o;buzz(o?10:6);
+}
+if(island){
+  panel.inert=true;
+  islBtn.addEventListener('click',function(){islOpen(!isOpen)});
+  scrim.addEventListener('click',function(){islOpen(false)});
+  tiles.forEach(function(a){a.addEventListener('click',function(){islOpen(false)})});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen){islOpen(false);islBtn.focus()}});
 }
 function navFx(){
   var max=root.scrollHeight-innerHeight,p=max>0?clamp(scrollY/max,0,1):0;
-  bar.style.transform='scaleX('+p.toFixed(4)+')';tProg.style.transform='scaleX('+p.toFixed(4)+')';
+  bar.style.transform='scaleX('+p.toFixed(4)+')';
+  if(ringV)ringV.style.strokeDashoffset=(CIRC*(1-p)).toFixed(2);
+  if(islPct)islPct.textContent=Math.round(p*100)+'%';
   var line=innerHeight*.42,i=-1;
   for(var k=0;k<secs.length;k++){if(secs[k]&&secs[k].getBoundingClientRect().top<=line)i=k}
   if(scrollY>=max-4&&max>0)i=secs.length-1;
   setActive(i);
+  /* scrolling down shrinks the pill to just the ring; scrolling up brings it back */
+  if(island&&!isOpen){
+    var dy=scrollY-lastNY;
+    if(dy>14&&scrollY>innerHeight*.6)island.classList.add('mini');
+    else if(dy<-10||scrollY<80)island.classList.remove('mini');
+  }
+  lastNY=scrollY;
 }
-tLinks.forEach(function(a){a.addEventListener('click',function(){if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}})});
 
 /* =========================================================
    REVEALS: headings word by word, blocks fade up, numbers count
@@ -429,18 +495,18 @@ heroFx();procFx();navFx();
    LANGUAGE — two pages (/ and /ar/). The button is a real link;
    JS only adds the curtain and keeps the reader on the same section.
    ========================================================= */
-var wipe=$('#wipe'),lb=$('#langBtn');
-if(lb)lb.addEventListener('click',function(e){
+var wipe=$('#wipe');
+$$('[data-lang-link]').forEach(function(lb){lb.addEventListener('click',function(e){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return; /* new tab: let the browser do it */
   var to=lb.getAttribute('hreflang'),sec=(act>=0&&secs[act])?'#'+secs[act].id:'',href=lb.href.split('#')[0]+sec;
   try{localStorage.setItem('lang',to);sessionStorage.setItem('lw','1')}catch(_){}
   if(calm||!wipe||!wipe.animate){if(sec){e.preventDefault();location.href=href}return}
-  e.preventDefault();
+  e.preventDefault();if(isOpen)islOpen(false);
   $('span',wipe).textContent=lb.getAttribute('data-wipe')||'';
   wipe.style.visibility='visible';
   var dir=to==='ar'?-1:1; /* Arabic sweeps in from the right, English from the left */
   wipe.animate([{transform:'translateX('+(-dir*105)+'%)'},{transform:'translateX(0)'}],{duration:420,easing:'cubic-bezier(.7,0,.25,1)',fill:'forwards'}).onfinish=function(){location.href=href};
-});
+})});
 /* arriving from the other language: the curtain is already covering, slide it away */
 if(root.classList.contains('wipe-in')&&wipe){
   var out=function(){
