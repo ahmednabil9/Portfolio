@@ -19,7 +19,7 @@ nav.top ul a{position:relative;text-decoration:none;color:var(--mut);font-weight
 nav.top ul a::after{content:"";position:absolute;left:0;right:0;bottom:.35rem;height:1.5px;background:linear-gradient(90deg,var(--a),var(--b));transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}
 nav.top ul a:hover,nav.top ul a.on{color:var(--ink)}nav.top ul a.on::after{transform:scaleX(1)}
 .nav-r{display:flex;align-items:center;gap:.5rem}
-.lang{gap:.45rem;padding:.6rem .95rem;background:#0a1220b3;cursor:pointer;color:var(--ink);font-family:"IBM Plex Sans Arabic",var(--t)}
+.lang{padding:.6rem .95rem;background:#0a1220b3;cursor:pointer;color:var(--ink);font-family:"IBM Plex Sans Arabic",var(--t)}
 .lang svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;transition:transform .6s var(--ease)}
 .lang:hover svg{transform:rotate(180deg)}
 .lang-s{display:none}
