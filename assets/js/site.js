@@ -359,6 +359,7 @@ function islOpen(o){
 }
 if(island){
   panel.inert=true;
+  addEventListener('resize',function(){if(isOpen)island.style.setProperty('--ph',panel.offsetHeight+'px')});
   islBtn.addEventListener('click',function(){islOpen(!isOpen)});
   scrim.addEventListener('click',function(){islOpen(false)});
   tiles.forEach(function(a){a.addEventListener('click',function(){islOpen(false)})});
