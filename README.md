@@ -1,5 +1,7 @@
 # Ahmed Nabil — Portfolio
 
+**Live site:** [ahmednabil9.github.io/Portfolio](https://ahmednabil9.github.io/Portfolio/)
+
 Single-page portfolio for **Ahmed Nabil**, WordPress developer: WooCommerce stores, Elementor builds from Figma, Dokan marketplaces and corporate websites.
 
 Static HTML, CSS and one small JS file. No build step, no dependencies, no framework. Drop the folder on any host and it works.
