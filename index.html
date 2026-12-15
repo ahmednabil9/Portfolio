@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- With JS everything runs on every device. Phones with system animations off get "calm" mode: same carousels and loops, just gentler.
      Without JS the page stays in the plain "flat" layout. data-cfasync stops Cloudflare Rocket Loader from delaying this. -->
 <script data-cfasync="false">(function(r){r.classList.remove('flat');r.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('calm')}catch(e){}})(document.documentElement)</script>
@@ -77,8 +77,14 @@ html:not(.flat) .name .l1 i{background:linear-gradient(160deg,#f7faff 30%,#a7b7c
 .proof b{display:block;font:400 clamp(2.4rem,4.8vw,4rem)/1 var(--d);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .proof span{display:block;margin-top:.45rem;font-size:.75rem;color:var(--mut);letter-spacing:.02em}
 /* intro animation */
-.name i{animation:drop .9s var(--ease) both}
-@keyframes drop{from{transform:translateY(110%) rotateX(-80deg);opacity:0}to{transform:none;opacity:1}}
+.name{position:relative}
+html.tw .name i{visibility:hidden}
+html.tw .name i.on{visibility:visible;animation:pop .22s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(.14em) scale(.92)}to{opacity:1;transform:none}}
+.name .caret{display:inline-block;position:relative;width:0;height:.8em}
+.name .caret::after{content:"";position:absolute;left:.05em;bottom:-.04em;width:.075em;height:.84em;border-radius:3px;background:linear-gradient(var(--a),var(--b));box-shadow:0 0 22px #14b8a6b3;animation:blink 1s steps(2,start) infinite}
+.name .caret.busy::after{animation:none}
+@keyframes blink{to{visibility:hidden}}
 .fig{animation:figIn 1.2s var(--ease) .25s both}
 @keyframes figIn{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
 .glow{animation:fadeIn 1.6s ease .2s both}
@@ -94,7 +100,6 @@ section[id]{scroll-margin-top:84px}
 .shead2 h2{font:800 clamp(1.7rem,4vw,3rem)/1.05 var(--d);letter-spacing:-.03em}
 .shead2 .sub{color:var(--mut);font-size:.95rem;max-width:58ch}
 .shead2 .sub b{color:var(--ink);font-weight:600}
-.shead2 .sub.rtl{font-family:"Tajawal",var(--t);direction:rtl;text-align:right;max-width:none}
 /* word-by-word heading reveal */
 .sw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .sw>span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--ease)}
@@ -134,7 +139,7 @@ section[id]{scroll-margin-top:84px}
 .count small,.scount small{font-size:.52em;color:var(--mut);-webkit-text-stroke:0;margin-left:.5rem;letter-spacing:.02em}
 @supports not (-webkit-text-stroke:1px #000){.count{color:var(--ink)}.scount{color:var(--b)}}
 .pbar{width:min(300px,64vw);height:2px;margin:.1rem auto 0;background:var(--line);border-radius:2px;overflow:hidden}
-.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));border-radius:2px;transition:width .45s var(--ease)}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));border-radius:2px;box-shadow:0 0 10px #14b8a680}
 
 /* ---------- PROCESS ---------- */
 #process{position:relative;padding:clamp(3rem,7vh,5rem) 0 clamp(2rem,5vh,3.5rem)}
@@ -159,13 +164,13 @@ section[id]{scroll-margin-top:84px}
 .svcstage{position:relative;height:calc(var(--sh,260px) + 36px);overflow:hidden;touch-action:pan-y;cursor:grab;outline-offset:-4px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .svcstage.drag{cursor:grabbing}
 .svctrack{position:absolute;inset:0;perspective:2000px;perspective-origin:50% 45%}
-.svc{position:absolute;left:50%;top:50%;width:var(--cw,340px);height:var(--sh,300px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#0b1626f7,#07101ef7);padding:clamp(1rem,2.2vw,1.4rem) clamp(1.1rem,2.4vw,1.6rem);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:.5rem 1.1rem;align-content:start;direction:rtl;text-align:right;overflow:hidden;box-shadow:0 26px 60px #0008;will-change:transform,opacity;backface-visibility:hidden;transition:border-color .3s,box-shadow .3s,background-color .3s}
+.svc{position:absolute;left:50%;top:50%;width:var(--cw,340px);height:var(--sh,300px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#0b1626f7,#07101ef7);padding:clamp(1rem,2.2vw,1.4rem) clamp(1.1rem,2.4vw,1.6rem);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:.5rem 1.1rem;align-content:start;overflow:hidden;box-shadow:0 26px 60px #0008;will-change:transform,opacity;backface-visibility:hidden;transition:border-color .3s,box-shadow .3s,background-color .3s}
 .svc::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:linear-gradient(180deg,var(--b),var(--a));transition:width .3s}
 .svc::after{content:"";position:absolute;inset-inline-end:-30%;top:-60%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#14b8a62e,transparent 70%);pointer-events:none}
 .svc .n{grid-row:1;grid-column:1;align-self:start;font:800 clamp(1.8rem,3.8vw,2.6rem)/1 var(--d);color:transparent;-webkit-text-stroke:1.2px var(--b);letter-spacing:.04em;transition:color .3s}
-.svc h3{grid-row:1;grid-column:2;align-self:start;min-height:var(--th,2.8em);font:700 clamp(1.1rem,2.2vw,1.5rem)/1.4 "Tajawal",var(--t)}
+.svc h3{grid-row:1;grid-column:2;align-self:start;font:700 clamp(1.1rem,2vw,1.4rem)/1.25 var(--d);letter-spacing:-.01em}
 .svc .rule{grid-row:2;grid-column:2;justify-self:start;width:46px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--b),var(--a));transition:width .45s var(--ease)}
-.svc p{grid-row:3;grid-column:2;margin:0;font:400 clamp(.9rem,1.5vw,1.02rem)/1.75 "Tajawal",var(--t);color:var(--mut)}
+.svc p{grid-row:3;grid-column:2;margin:0;font:400 clamp(.88rem,1.4vw,.98rem)/1.6 var(--t);color:var(--mut)}
 .svc.on{border-color:#31507a;background:linear-gradient(135deg,#0e1d31,#081422);box-shadow:0 30px 70px #000a,0 0 0 1px #3b82f640,0 0 60px -14px #14b8a677}
 .svc.on::before{width:4px}.svc.on .n{color:var(--b);-webkit-text-stroke:0}.svc.on .rule{width:90px}
 .svcctrls{display:flex;align-items:center;justify-content:center;gap:.9rem;padding-inline:1rem;margin-top:clamp(.4rem,2vh,1rem)}
@@ -262,7 +267,7 @@ html.flat .card{position:relative;left:auto;top:auto;transform:none!important;op
 html.flat .card p{-webkit-line-clamp:unset;display:block;overflow:visible}
 html.flat .svc{position:relative;left:auto;top:auto;transform:none!important;opacity:1!important;height:auto!important;width:min(720px,100%)}
 html.flat .ctrls,html.flat .svcctrls,html.flat .pbar{display:none}
-html.flat .name i,html.flat .fig,html.flat .glow,html.flat .hero-copy>*,html.flat .rv{animation:none!important;opacity:1!important;transform:none!important}
+html.flat .fig,html.flat .glow,html.flat .hero-copy>*,html.flat .rv{animation:none!important;opacity:1!important;transform:none!important}
 html.flat .panel-bg::after{animation:none}
 html.flat .sw>span{transform:none}
 html.flat #process .ppanel{display:none}
@@ -274,7 +279,6 @@ html.flat canvas#stars{opacity:.55}
 html.calm{scroll-behavior:auto}
 html.calm .panel-bg::after,html.calm .card.on::after{animation:none}
 html.calm .card.on,html.calm .svc.on{animation-duration:14s}
-html.calm .name i{animation-duration:.5s}
 
 /* ---------- TABLET / PHONE ---------- */
 @media(max-width:820px){
@@ -285,15 +289,20 @@ html.calm .name i{animation-duration:.5s}
   body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   .hero{padding:calc(env(safe-area-inset-top) + 4.1rem) .55rem 0}
   .panel{min-height:0;border-radius:18px}
-  .hero-grid{grid-template-columns:1fr;gap:.9rem;padding:1.1rem 1.1rem 0}
-  .hero-copy{padding-bottom:.2rem}
-  .name{font-size:clamp(2.85rem,13.2vw,4.2rem)}
-  .lead{font-size:.94rem}
-  .cta{gap:.5rem;width:100%}.hero-copy .cta .btn{flex:1 1 auto}
-  .hero-fig{height:clamp(200px,58vw,320px);margin-top:.2rem}
+  /* hero on phones: one centred column with an even vertical rhythm */
+  .hero-grid{grid-template-columns:1fr;gap:0;padding:1.6rem 1.15rem 0}
+  .hero-copy{align-items:center;text-align:center;gap:0}
+  .hero-copy .pill{margin-bottom:1.1rem;letter-spacing:.1em;font-size:10.5px;justify-content:center}
+  .name{font-size:clamp(3.1rem,16vw,4.6rem);margin:0 0 1rem}
+  .lead{font-size:.95rem;line-height:1.6;max-width:32ch;margin:0 auto 1.4rem}
+  .cta{gap:.6rem;width:100%;margin:0;justify-content:center}
+  .hero-copy .cta .btn{flex:1 1 0;min-width:0;padding-inline:.85rem;white-space:nowrap}
+  .hero-copy .cta .btn.p{flex-grow:1.45}
+  .hero-copy .cta .btn .arr{margin-inline-start:.45rem;width:24px;height:24px}
+  .hero-fig{height:clamp(230px,66vw,340px);margin-top:1.2rem}
   .fig{max-height:100%}
-  .proof{margin-top:.7rem;padding:.85rem 0}
-  .proof-i{padding-inline:.7rem}
+  .proof{margin-top:.9rem;padding:.9rem 0}
+  .proof-i{padding-inline:.5rem;text-align:center}
   .proof b{font-size:clamp(1.85rem,7.6vw,2.4rem)}
   .proof span{font-size:.68rem;line-height:1.3}
   #work{padding:4.4rem 0 2rem;min-height:0;gap:1rem}
@@ -310,7 +319,6 @@ html.calm .name i{animation-duration:.5s}
   .pstep{min-height:0;opacity:1;padding-block:.6rem 1.8rem}
   .pstep::before{transform:scaleY(1);opacity:.6}
   #services{padding:4.4rem 0 1.6rem}
-  .shead2 .sub.rtl{font-size:.84rem;margin-top:.1rem}
   .svc{padding:.95rem 1.05rem;gap:.3rem .8rem}
   .svc p{font-size:.85rem;line-height:1.6}
   .svc .n{font-size:1.45rem}
@@ -335,7 +343,7 @@ html.calm .name i{animation-duration:.5s}
   .tb-prog{position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a),var(--b));transform:scaleX(0);transform-origin:0 50%;opacity:.9}
   html.flat .tabbar{animation:none}
 }
-@media(max-width:420px){.pill{white-space:normal;line-height:1.45;text-align:center}.hero-copy .pill{align-self:stretch;justify-content:center}}
+@media(max-width:420px){.pill{white-space:normal;line-height:1.45;text-align:center}.hero-copy .pill{font-size:10px;letter-spacing:.06em;padding-inline:.65rem}}
 @media(max-width:400px){
   .card{width:89vw}
   .ctrls,.svcctrls{gap:.6rem}
@@ -523,19 +531,19 @@ html.calm .name i{animation-duration:.5s}
   <div class="shead2">
     <span class="pill">What I do</span>
     <div class="hdrow"><h2>Services</h2></div>
-    <p class="sub rtl" lang="ar" dir="rtl">اسحب يمينًا أو شمالًا، أو استخدم الأسهم للتنقل بين الخدمات.</p>
+    <p class="sub"><b>Swipe</b>, drag or use the arrow keys to move through the services.</p>
   </div>
   <div class="svcwrap">
     <div class="svcstage" id="svcstage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Services, 8 items">
       <div class="svctrack" id="svctrack">
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="1 of 8"><span class="n">01</span><h3>متاجر ووكومرس</h3><span class="rule"></span><p>متجر متكامل من الكتالوج إلى الدفع والشحن، مثل كريستي مول بـ624 منتجًا وأبو سليمان بأكثر من 200.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="2 of 8"><span class="n">02</span><h3>تحويل فيجما إلى Elementor</h3><span class="rule"></span><p>تحويل تصميم فيجما إلى موقع Elementor مطابق للتصميم، ومتوافق مع الشاشات الصغيرة.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="3 of 8"><span class="n">03</span><h3>متاجر متعددة البائعين على Dokan</h3><span class="rule"></span><p>متجر بأكثر من بائع: لوحة لكل بائع وطلبات منفصلة، مثل روزيتانا.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="4 of 8"><span class="n">04</span><h3>إصلاح مشاكل الإضافات وسرعة الموقع</h3><span class="rule"></span><p>أحل تعارض الإضافات وأخفّف الحمل حتى يفتح الموقع بسرعة ويثبت.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="5 of 8"><span class="n">05</span><h3>مواقع الشركات عربي وإنجليزي</h3><span class="rule"></span><p>موقع الشركة بنسختين عربية وإنجليزية في بناء واحد، مثل واصلتك.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="6 of 8"><span class="n">06</span><h3>ربط الذكاء الاصطناعي في شغل المتجر</h3><span class="rule"></span><p>أستخدم الذكاء الاصطناعي في العمل اليومي: نصوص المنتجات وأوصافها وتجربة الشراء، وأطبّق ما يخدم المتجر فعليًا.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="7 of 8"><span class="n">07</span><h3>إدارة فريق التصميم والتطوير</h3><span class="rule"></span><p>قدت فريقًا من أربعة مصممين ومطورين في Pioneers KPI من الفيجما حتى الإطلاق.</p></article>
-<article class="svc" lang="ar" aria-roledescription="slide" aria-label="8 of 8"><span class="n">08</span><h3>دعم وتدريب العميل بعد التسليم</h3><span class="rule"></span><p>أسلّم الموقع وأدرّب العميل على إدارته بنفسه، وأبقى متاحًا بعد التسليم.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="1 of 8"><span class="n">01</span><h3>WooCommerce stores</h3><span class="rule"></span><p>A complete store from the catalog to payments and shipping, like Kristy Mall with 624 products and Abu Soliman with more than 200.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="2 of 8"><span class="n">02</span><h3>Figma to Elementor</h3><span class="rule"></span><p>Turning a Figma design into an Elementor site that matches it, and works on small screens too.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="3 of 8"><span class="n">03</span><h3>Dokan multi-vendor marketplaces</h3><span class="rule"></span><p>A store with more than one seller: a dashboard for each vendor and separate orders, like Rozitana.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="4 of 8"><span class="n">04</span><h3>Plugin fixes and site speed</h3><span class="rule"></span><p>I resolve plugin conflicts and cut the load so the site opens fast and stays stable.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="5 of 8"><span class="n">05</span><h3>Bilingual corporate websites</h3><span class="rule"></span><p>A company site in Arabic and English, both in one build, like Wasltec.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="6 of 8"><span class="n">06</span><h3>AI in day-to-day store work</h3><span class="rule"></span><p>I use AI in everyday work, from product copy and descriptions to the shopping experience, and keep what actually helps the store.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="7 of 8"><span class="n">07</span><h3>Leading design and development teams</h3><span class="rule"></span><p>I led a team of four designers and developers at Pioneers KPI, from Figma to launch.</p></article>
+<article class="svc" aria-roledescription="slide" aria-label="8 of 8"><span class="n">08</span><h3>Support and training after handoff</h3><span class="rule"></span><p>I hand over the site, train the client to run it themselves, and stay reachable after launch.</p></article>
       </div>
     </div>
     <div class="svcctrls">
@@ -653,7 +661,7 @@ function carousel(cfg){
     }
     var idx=((Math.round(pos)%N)+N)%N;
     if(idx!==lastIdx&&dragging&&navigator.vibrate){try{navigator.vibrate(5)}catch(_){}}
-    if(idx!==lastIdx){lastIdx=idx;cfg.count.innerHTML=pad(idx+1)+'<small>/ '+pad(N)+'</small>';cfg.fill.style.width=((idx+1)/N*100).toFixed(2)+'%'}
+    if(idx!==lastIdx){lastIdx=idx;cfg.count.innerHTML=pad(idx+1)+'<small>/ '+pad(N)+'</small>'}
   }
   function tick(){
     var d=target-pos;
@@ -724,29 +732,46 @@ function carousel(cfg){
     if(innerWidth===lastW)return; /* ignore mobile toolbar show/hide */
     clearTimeout(rt);rt=setTimeout(function(){layout();go(Math.round(pos),true)},140);
   });
-  /* endless autoplay: runs only while the carousel is on screen and nobody is using it */
-  var inView=false,hovering=false,focused=false,lastUser=0;
-  ['pointerdown','keydown','wheel'].forEach(function(t){stage.addEventListener(t,function(){lastUser=performance.now()},{passive:true})});
-  [cfg.prev,cfg.next].forEach(function(b){b.addEventListener('click',function(){lastUser=performance.now()})});
-  stage.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hovering=true});
-  stage.addEventListener('pointerleave',function(){hovering=false});
-  stage.addEventListener('focusin',function(){focused=true});
-  stage.addEventListener('focusout',function(){focused=false});
+  /* AUTOPLAY on every screen size. The bar under the counter fills up like a story timer;
+     touching, dragging, hovering the front card or tabbing in pauses it, and it resumes 3.5 s later. */
+  var inView=false,hoverFront=false,focused=false,lastUser=0,timer=null,resumeT=null,ms=cfg.auto*(calm?1.4:1),fill=cfg.fill;
+  function canPlay(){return !D.hidden&&inView&&!hoverFront&&!focused&&!down}
+  function freeze(){
+    if(timer){clearTimeout(timer);timer=null}
+    var w=fill.getBoundingClientRect().width,pw=fill.parentNode.getBoundingClientRect().width||1;
+    fill.style.transition='width .3s ease';fill.style.width=(w/pw*100).toFixed(1)+'%';
+  }
+  function play(){
+    if(timer){clearTimeout(timer);timer=null}
+    if(!canPlay())return;
+    fill.style.transition='none';fill.style.width='0%';void fill.offsetWidth;
+    fill.style.transition='width '+ms+'ms linear';fill.style.width='100%';
+    timer=setTimeout(function(){timer=null;go(Math.round(target)+1);play()},ms);
+  }
+  function userAct(){lastUser=performance.now();freeze();clearTimeout(resumeT);resumeT=setTimeout(play,3500)}
+  ['pointerdown','keydown','wheel'].forEach(function(t){stage.addEventListener(t,userAct,{passive:true})});
+  ['pointerup','pointercancel'].forEach(function(t){stage.addEventListener(t,function(){clearTimeout(resumeT);resumeT=setTimeout(play,3500)})});
+  [cfg.prev,cfg.next].forEach(function(b){b.addEventListener('click',userAct)});
+  items.forEach(function(c){
+    c.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'&&c._on){hoverFront=true;freeze()}});
+    c.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&hoverFront){hoverFront=false;clearTimeout(resumeT);resumeT=setTimeout(play,900)}});
+  });
+  stage.addEventListener('focusin',function(){if(stage.matches(':focus-visible')||D.activeElement!==stage){focused=true;freeze()}});
+  stage.addEventListener('focusout',function(){focused=false;clearTimeout(resumeT);resumeT=setTimeout(play,1500)});
+  D.addEventListener('visibilitychange',function(){if(D.hidden)freeze();else play()});
   var hinted=false;
   function seen(v){
     inView=v;
-    /* first time a phone user sees it: a small nudge that says "swipe me" */
-    if(v&&!hinted&&innerWidth<821&&!lastUser){hinted=true;setTimeout(function(){
-      if(lastUser||target!==0)return;go(.28);
-      setTimeout(function(){if(!lastUser&&target===.28)go(0)},520);
-    },500)}
+    if(!v){freeze();return}
+    /* first time a phone user sees it: a small nudge that says "swipe me", then autoplay */
+    if(!hinted&&innerWidth<821&&!lastUser){hinted=true;setTimeout(function(){
+      if(lastUser||target!==0){play();return}go(.28);
+      setTimeout(function(){if(!lastUser&&target===.28)go(0);play()},520);
+    },450)}
+    else if(!timer)play();
   }
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen(es[0].isIntersecting)},{threshold:.35}).observe(stage);
-  else inView=true;
-  setInterval(function(){
-    if(D.hidden||!inView||hovering||focused||down||performance.now()-lastUser<7000)return;
-    go(Math.round(target)+1);
-  },cfg.auto*(calm?1.6:1));
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen(es[0].isIntersecting)},{threshold:.25}).observe(stage);
+  else seen(true);
   layout();go(0,true);
   var relayout=function(){layout();render()};
   if(D.fonts&&D.fonts.ready)D.fonts.ready.then(relayout);
@@ -767,7 +792,7 @@ function equalH(items){
 
 /* Work: 3D coverflow */
 carousel({
-  stage:$('#stage3d'),sel:'.card',count:$('#count'),fill:$('#pfill'),prev:$('#prev'),next:$('#next'),ease:.1,fling:260,auto:4200,
+  stage:$('#stage3d'),sel:'.card',count:$('#count'),fill:$('#pfill'),prev:$('#prev'),next:$('#next'),ease:.1,fling:260,auto:3800,
   geo:function(stage,items){
     var w=stage.clientWidth,cw=items[0].offsetWidth||Math.min(560,w*.86);
     /* phones: a swipeable card deck. Wider screens: 3D coverflow */
@@ -794,7 +819,7 @@ carousel({
 
 /* Services: flat ribbon with a light tilt */
 carousel({
-  stage:$('#svcstage'),sel:'.svc',count:$('#scount'),fill:$('#sfill'),prev:$('#sprev'),next:$('#snext'),ease:.11,fling:240,auto:3200,
+  stage:$('#svcstage'),sel:'.svc',count:$('#scount'),fill:$('#sfill'),prev:$('#sprev'),next:$('#snext'),ease:.11,fling:240,auto:3000,
   flatInit:function(items){var f=function(){titleRow(items)};f();addEventListener('resize',f);if(D.fonts&&D.fonts.ready)D.fonts.ready.then(f)},
   geo:function(stage,items){
     var w=stage.clientWidth,mob=w<820;
@@ -815,12 +840,31 @@ carousel({
    HERO
    ========================================================= */
 var hero=$('.hero'),panel=$('#panel'),fig=$('#fig'),glow=$('#glow');
+/* NAME: types itself, holds, deletes, and starts again — forever.
+   Hidden letters keep their space, so nothing around the name ever jumps. */
 if(!flat){
-  var k=0;
+  var letters=[],caret=D.createElement('b');caret.className='caret';caret.setAttribute('aria-hidden','true');
   $$('.name span').forEach(function(s){
     var txt=s.textContent;s.textContent='';
-    for(var i=0;i<txt.length;i++){var el=D.createElement('i');el.textContent=txt.charAt(i);el.style.animationDelay=(.05+k*.055).toFixed(3)+'s';k++;s.appendChild(el)}
+    for(var i=0;i<txt.length;i++){var el=D.createElement('i');el.textContent=txt.charAt(i);s.appendChild(el);letters.push(el)}
   });
+  root.classList.add('tw');
+  var tn=0,tdir=1,TL=letters.length,firstLine=$('.name .l1').children.length;
+  var showTo=function(k){
+    for(var i=0;i<TL;i++)letters[i].classList.toggle('on',i<k);
+    if(k===0)letters[0].parentNode.insertBefore(caret,letters[0]);
+    else letters[k-1].parentNode.insertBefore(caret,letters[k-1].nextSibling);
+  };
+  var tstep=function(){
+    if(tdir>0){
+      if(tn<TL){tn++;showTo(tn);caret.classList.add('busy');setTimeout(tstep,tn===firstLine?320:(calm?150:95)+Math.random()*80)}
+      else{tdir=-1;caret.classList.remove('busy');setTimeout(tstep,2600)}
+    }else{
+      if(tn>0){tn--;showTo(tn);caret.classList.add('busy');setTimeout(tstep,tn===firstLine?160:48)}
+      else{tdir=1;caret.classList.remove('busy');setTimeout(tstep,700)}
+    }
+  };
+  showTo(0);setTimeout(tstep,450);
 }
 var px=0,py=0,pxT=0,pyT=0,ploop=null;
 function heroFx(){
