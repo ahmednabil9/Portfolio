@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# logs
+*.log
+
+# dependencies (not used by this site, but keeps the repo clean)
+node_modules/
