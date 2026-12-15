@@ -10,10 +10,10 @@ Static HTML, CSS and one small JS file. No build step, no dependencies, no frame
 
 ```
 index.html                  the whole page
-assets/css/style.css        styles (colours and spacing are CSS variables at the top)
-assets/js/main.js           hero animation, scroll reveals, progress bar
-assets/img/                 project screenshots, AN logo, favicon, social card
-assets/fonts/               Inter (self-hosted, variable weight 400-800)
+ar/index.html               Arabic version
+assets/css/site.css         styles (colours and spacing are CSS variables at the top)
+assets/js/site.js           hero animation, carousels, scroll reveals and progress bar
+assets/img/                 project screenshots, portrait, AN logo, favicon and social card
 PUBLISH.md                  how to put this on GitHub Pages
 ```
 
@@ -24,10 +24,10 @@ Open `index.html` in a browser. That is enough: every path is relative.
 ## Editing
 
 - **Text** lives in `index.html`, one `<article class="card">` per project.
-- **Colours** are the CSS variables at the top of `assets/css/style.css`, sampled from the AN monogram: teal `#17c3c9` to blue `#0b6fe8` on `#04080f`.
+- **Colours** are the CSS variables at the top of `assets/css/site.css`: blue `#3b82f6` and teal `#14b8a6` on `#04080f`.
 - **A project screenshot** is `assets/img/<name>.webp` at 1568×980. Replace the file and keep the name, or add a new `<article>` and point the `img src` at the new file.
 
 ## Credits
 
 - AN monogram: Ahmed Nabil.
-- Inter typeface: SIL Open Font License 1.1, see `assets/fonts/OFL.txt`.
+- Typefaces: Bricolage Grotesque, Instrument Sans and Cairo, loaded from Google Fonts.
